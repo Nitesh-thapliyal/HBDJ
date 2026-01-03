@@ -1,0 +1,870 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Happy Birthday Jahanvi</title>
+    <!-- Importing Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@700&family=Quicksand:wght@300;500;700&display=swap"
+      rel="stylesheet"
+    />
+    <!-- Confetti Library -->
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+
+    <style>
+      :root {
+        --primary: #ff7eb3;
+        --secondary: #ff758c;
+        --gold: #ffd700;
+        --dark-bg: #1a1a2e;
+        --tree-color: #8e44ad;
+        --text-glow: 0 0 10px rgba(255, 126, 179, 0.8);
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      body {
+        background-color: var(--dark-bg);
+        background-image: radial-gradient(circle at 50% 50%, #2a2a4e, #1a1a2e);
+        color: white;
+        font-family: "Quicksand", sans-serif;
+        overflow-x: hidden;
+        min-height: 100vh;
+      }
+
+      /* --- OVERLAY & SURPRISE SECTION --- */
+      #start-screen {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: #000;
+        z-index: 999;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        transition: opacity 1.5s ease-out;
+      }
+
+      .gift-box {
+        font-size: 5rem;
+        cursor: pointer;
+        animation: bounce 2s infinite;
+        filter: drop-shadow(0 0 20px var(--gold));
+        transition: transform 0.3s;
+      }
+
+      .gift-box:hover {
+        transform: scale(1.1);
+      }
+
+      .click-text {
+        margin-top: 20px;
+        font-family: "Dancing Script", cursive;
+        font-size: 1.5rem;
+        color: #ddd;
+        opacity: 0.8;
+      }
+
+      /* --- MAIN CONTENT --- */
+      #main-content {
+        opacity: 0;
+        display: none; /* Hidden initially */
+        transition: opacity 2s ease-in;
+        position: relative;
+        z-index: 2;
+        padding-bottom: 100px;
+      }
+
+      /* Canvas for Stars */
+      #star-canvas {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        z-index: 0;
+        pointer-events: none;
+      }
+
+      header {
+        text-align: center;
+        padding: 50px 20px;
+      }
+
+      h1 {
+        font-family: "Dancing Script", cursive;
+        font-size: 5rem;
+        background: linear-gradient(to right, #ff7eb3, #ffd700);
+        -webkit-background-clip: text;
+        -webkit-text-fill-color: transparent;
+        margin-bottom: 10px;
+        filter: drop-shadow(0 0 5px rgba(255, 117, 140, 0.5));
+      }
+
+      /* --- ANIMATED TYPEWRITER MESSAGE --- */
+      .message-container {
+        max-width: 700px;
+        margin: 0 auto 60px auto;
+        background: rgba(255, 255, 255, 0.05);
+        backdrop-filter: blur(10px);
+        padding: 30px;
+        border-radius: 20px;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        box-shadow: 0 0 30px rgba(0, 0, 0, 0.5);
+        min-height: 150px;
+      }
+
+      #typewriter-text {
+        font-size: 1.2rem;
+        line-height: 1.8;
+        color: #ececec;
+        white-space: pre-wrap; /* Preserves line breaks */
+      }
+
+      .cursor {
+        display: inline-block;
+        width: 2px;
+        height: 20px;
+        background-color: var(--primary);
+        animation: blink 1s infinite;
+      }
+
+      /* --- THE AUDIO TREE --- */
+      .tree-section {
+        position: relative;
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 20px;
+      }
+
+      .tree-title {
+        text-align: center;
+        font-family: "Dancing Script", cursive;
+        font-size: 3rem;
+        color: var(--gold);
+        margin-bottom: 50px;
+      }
+
+      /* The Trunk Line */
+      .timeline {
+        position: relative;
+        width: 100%;
+        padding: 20px 0;
+      }
+
+      .timeline::before {
+        content: "";
+        position: absolute;
+        left: 50%;
+        top: 0;
+        bottom: 0;
+        width: 4px;
+        background: linear-gradient(
+          to bottom,
+          transparent,
+          var(--gold),
+          var(--primary),
+          transparent
+        );
+        transform: translateX(-50%);
+        box-shadow: 0 0 15px var(--gold);
+        border-radius: 5px;
+      }
+
+      /* Branches */
+      .branch {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 80px;
+        opacity: 0;
+        transform: translateY(50px);
+        transition: all 0.8s ease;
+        position: relative;
+        width: 100%;
+      }
+
+      .branch.visible {
+        opacity: 1;
+        transform: translateY(0);
+      }
+
+      /* Left and Right Logic - ODD on LEFT, EVEN on RIGHT */
+      .branch:nth-child(odd) {
+        flex-direction: row;
+      }
+
+      .branch:nth-child(even) {
+        flex-direction: row-reverse;
+      }
+
+      .branch-content {
+        width: 45%;
+        position: relative;
+      }
+
+      /* Align text based on position */
+      .branch:nth-child(odd) .branch-content {
+        text-align: right;
+        padding-right: 40px;
+      }
+
+      .branch:nth-child(even) .branch-content {
+        text-align: left;
+        padding-left: 40px;
+      }
+
+      /* The Connector Line */
+      .branch-line {
+        position: absolute;
+        top: 50%;
+        width: 40px;
+        height: 2px;
+        background: rgba(255, 255, 255, 0.5);
+        transition: width 0.5s;
+      }
+
+      .branch:nth-child(odd) .branch-line {
+        right: -40px;
+        width: 40px;
+      }
+
+      .branch:nth-child(even) .branch-line {
+        left: -40px;
+        width: 40px;
+      }
+
+      /* The Audio Card */
+      .audio-card {
+        background: rgba(255, 255, 255, 0.1);
+        padding: 20px;
+        border-radius: 15px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+        cursor: pointer;
+        transition: transform 0.3s, background 0.3s, box-shadow 0.3s;
+        border: 1px solid rgba(255, 255, 255, 0.1);
+        position: relative;
+        overflow: hidden;
+        width: 100%;
+      }
+
+      /* Alternate card direction based on position */
+      .branch:nth-child(odd) .audio-card {
+        flex-direction: row-reverse;
+      }
+
+      .branch:nth-child(even) .audio-card {
+        flex-direction: row;
+      }
+
+      .audio-card:hover {
+        transform: scale(1.05);
+        background: rgba(255, 255, 255, 0.2);
+        box-shadow: 0 0 20px var(--primary);
+      }
+
+      .audio-card.playing {
+        border: 1px solid var(--gold);
+        box-shadow: 0 0 25px var(--gold);
+        background: rgba(0, 0, 0, 0.3);
+      }
+
+      /* Visualizer Animation inside card */
+      .playing-indicator {
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        width: 100%;
+        height: 4px;
+        background: linear-gradient(90deg, var(--primary), var(--gold));
+        transform: scaleX(0);
+        transform-origin: left;
+        transition: transform 0.2s;
+      }
+
+      .audio-card.playing .playing-indicator {
+        transform: scaleX(1);
+        animation: shimmer 2s infinite linear;
+      }
+
+      .avatar {
+        width: 60px;
+        height: 60px;
+        border-radius: 50%;
+        background-color: #333;
+        background-size: cover;
+        border: 2px solid white;
+        flex-shrink: 0;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.5rem;
+      }
+
+      .card-text {
+        flex: 1;
+      }
+
+      .card-text h3 {
+        color: var(--gold);
+        font-size: 1.1rem;
+        margin-bottom: 5px;
+      }
+
+      .card-text p {
+        font-size: 0.85rem;
+        color: #ddd;
+      }
+
+      /* Footer */
+      footer {
+        text-align: center;
+        margin-top: 50px;
+        font-family: "Dancing Script", cursive;
+        opacity: 0.7;
+      }
+
+      /* Mobile Adjustments */
+      @media (max-width: 768px) {
+        h1 {
+          font-size: 3rem;
+        }
+        .timeline::before {
+          left: 20px;
+        }
+        .branch {
+          flex-direction: column !important;
+          align-items: flex-start;
+          margin-left: 20px;
+          margin-bottom: 40px;
+        }
+        .branch-content {
+          width: 100%;
+          padding: 0 0 0 30px;
+          text-align: left !important;
+        }
+        .branch-line {
+          display: none;
+        } /* Hide complex lines on mobile */
+        .audio-card {
+          width: 100%;
+          flex-direction: row !important;
+          text-align: left !important;
+        }
+        .branch:nth-child(odd) .audio-card,
+        .branch:nth-child(even) .audio-card {
+          flex-direction: row !important;
+        }
+        .card-text {
+          text-align: left;
+        }
+      }
+
+      /* Keyframes */
+      @keyframes bounce {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-20px);
+        }
+      }
+      @keyframes blink {
+        0%,
+        100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0;
+        }
+      }
+      @keyframes shimmer {
+        0% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+        100% {
+          opacity: 0.5;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- 1. INTRO SCREEN -->
+    <div id="start-screen">
+      <div class="gift-box" onclick="startCelebration()">🎁</div>
+      <div class="click-text">Click the gift!!</div>
+    </div>
+
+    <!-- 2. BACKGROUND ANIMATION -->
+    <canvas id="star-canvas"></canvas>
+
+    <!-- 3. MAIN CONTENT -->
+    <div id="main-content">
+      <header>
+        <h1 id="main-title">Happy Birthday Jahnavi!</h1>
+      </header>
+
+      <!-- Animated Message Section -->
+      <section class="message-container">
+        <span id="typewriter-text"></span><span class="cursor"></span>
+      </section>
+
+      <!-- Audio Tree Section -->
+      <section class="tree-section">
+        <h2 class="tree-title">The Tree of Memories</h2>
+        <div class="timeline">
+          <!-- Branch 1 --> 
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio1', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=M&background=ff7eb3&color=fff');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Mohita to Jhanavi</h3>
+                  <p>"Happy Birthdayyy!!"</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch 2 -->
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio2', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=S&background=ffd700&color=000');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Sassy to Jahnavi</h3>
+                  <p>"Our little princess is all grown up..."</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch 3 -->
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio3', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=N&background=8E44AD&color=fff');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Nitesh to Janiii</h3>
+                  <p>"Happy Birthday..Ladlii!!"</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch 4 -->
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio4', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=R&background=2ecc71&color=fff');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Raj to Jahnavi</h3>
+                  <p>"Don't eat all the cake alone..."</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+          <!-- Branch 5 -->
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio5', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=G&background=fe4164&color=fff');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Golidio to Jahnavi</h3>
+                  <p>"Happy Birthday Jahnavi..."</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+          <!-- Branch 6 -->
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio6', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=L&background=b67f80&color=fff');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Luffy to Jahnavi</h3>
+                  <p>"Happy Birthday Jahnavi..."</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch 7 -->
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio7', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=J&background=7c0a02&color=fff');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Jane to Jahnavi</h3>
+                  <p>"Happy Birthday Jahnavi..."</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch 8 -->
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio8', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=R&background=db7093&color=fff');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Riz to Jahnavi</h3>
+                  <p>"Happy Birthday Jahnavi..."</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch 9 -->
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio9', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=P&background=c08081&color=fff');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Penny to Jahnavi</h3>
+                  <p>"Happy Birthday Jahnavi..."</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch 10 -->
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio10', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=C&background=2ecc71&color=fff');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Cherry to Jahnavi</h3>
+                  <p>"Happy Birthday Jahnavi..."</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Branch 11 -->
+          <div class="branch">
+            <div class="branch-content">
+              <div class="branch-line"></div>
+              <div class="audio-card" onclick="playAudio('audio11', this)">
+                <div
+                  class="avatar"
+                  style="
+                    background-image: url('https://ui-avatars.com/api/?name=F&background=a8c3bc&color=fff');
+                  "
+                >
+                  ▶
+                </div>
+                <div class="card-text">
+                  <h3>From Friday to Jahnavi</h3>
+                  <p>"Happy Birthday Jahnavi..."</p>
+                </div>
+                <div class="playing-indicator"></div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <footer>Made with ❤️ for Jahanvi</footer>
+    </div>
+
+    <!-- AUDIO ASSETS (Hidden) -->
+    <!-- REPLACE THESE SRC WITH YOUR ACTUAL FILES -->
+    <audio id="bg-music" src="aud.mp3" loop></audio>
+    <audio id="audio1" src="mohita.m4a"></audio>
+    <audio id="audio2" src="sassy.m4a"></audio>
+    <audio id="audio3" src="Nitesh.mp3"></audio>
+    <audio id="audio4" src="raj.ogg"></audio>
+    <audio id="audio5" src="golidio.ogg"></audio>
+    <audio id="audio6" src="luffy.m4a"></audio>
+    <audio id="audio7" src="jane.opus"></audio>
+    <audio id="audio8" src="rizz.opus"></audio>
+    <audio id="audio9" src="penny.ogg"></audio>
+    <audio id="audio10" src="cherry.m4a"></audio>
+    <audio id="audio11" src="friday.ogg"></audio>
+
+
+    <script>
+      // --- 1. CONFIGURATION ---
+      const messageText =
+        "Dearest Jahanvi,\n\nOn this special day, I wanted to create something as unique as you are. You bring so much light into our lives, just like the stars in this background. \n\nScroll down to hear the voices of the people who love you the most. \n\nWishing you a year full of magic, laughter, and dreams come true.\n\nHappy Birthday! ✨";
+
+      // --- 2. START SEQUENCE ---
+      function startCelebration() {
+        // Hide start screen
+        const startScreen = document.getElementById("start-screen");
+        startScreen.style.opacity = "0";
+        setTimeout(() => {
+          startScreen.style.display = "none";
+        }, 1500);
+
+        // Show main content
+        const mainContent = document.getElementById("main-content");
+        mainContent.style.display = "block";
+
+        // Allow a slight delay for display:block to render, then fade in
+        setTimeout(() => {
+          mainContent.style.opacity = "1";
+          triggerConfetti();
+          // Optional: Play background music
+          // document.getElementById('bg-music').play().catch(e => console.log("Auto-play prevented"));
+          typeWriterEffect();
+        }, 100);
+      }
+
+      // --- 3. CONFETTI EFFECT ---
+      function triggerConfetti() {
+        var duration = 3000;
+        var end = Date.now() + duration;
+
+        (function frame() {
+          confetti({
+            particleCount: 5,
+            angle: 60,
+            spread: 55,
+            origin: { x: 0 },
+            colors: ["#ff7eb3", "#ffd700", "#ffffff"],
+          });
+          confetti({
+            particleCount: 5,
+            angle: 120,
+            spread: 55,
+            origin: { x: 1 },
+            colors: ["#ff7eb3", "#ffd700", "#ffffff"],
+          });
+
+          if (Date.now() < end) {
+            requestAnimationFrame(frame);
+          }
+        })();
+      }
+
+      // --- 4. TYPEWRITER EFFECT ---
+      let i = 0;
+      function typeWriterEffect() {
+        if (i < messageText.length) {
+          document.getElementById("typewriter-text").textContent +=
+            messageText.charAt(i);
+          i++;
+          setTimeout(typeWriterEffect, 50); // Speed of typing
+        }
+      }
+
+      // --- 5. BACKGROUND STARS (CANVAS) ---
+      const canvas = document.getElementById("star-canvas");
+      const ctx = canvas.getContext("2d");
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+
+      let stars = [];
+      class Star {
+        constructor() {
+          this.x = Math.random() * canvas.width;
+          this.y = Math.random() * canvas.height;
+          this.size = Math.random() * 2;
+          this.speedY = Math.random() * 0.5;
+          this.opacity = Math.random();
+        }
+        update() {
+          this.y -= this.speedY; // Move Up
+          if (this.y < 0) this.y = canvas.height;
+          this.opacity = Math.abs(Math.sin(Date.now() * 0.001 * this.speedY)); // Twinkle
+        }
+        draw() {
+          ctx.fillStyle = `rgba(255, 255, 255, ${this.opacity})`;
+          ctx.beginPath();
+          ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      for (let j = 0; j < 150; j++) stars.push(new Star());
+
+      function animateStars() {
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        stars.forEach((star) => {
+          star.update();
+          star.draw();
+        });
+        requestAnimationFrame(animateStars);
+      }
+      animateStars();
+
+      window.addEventListener("resize", () => {
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+      });
+
+      // --- 6. AUDIO PLAYER LOGIC ---
+      let currentAudio = null;
+      let currentCard = null;
+
+      function playAudio(audioId, cardElement) {
+        const audio = document.getElementById(audioId);
+        const avatar = cardElement.querySelector(".avatar");
+
+        // Logic: If clicking the same playing audio, pause it.
+        if (currentAudio === audio && !audio.paused) {
+          audio.pause();
+          cardElement.classList.remove("playing");
+          avatar.innerHTML = "▶";
+          currentAudio = null;
+          return;
+        }
+
+        // Logic: Stop any currently playing audio
+        if (currentAudio) {
+          currentAudio.pause();
+          currentAudio.currentTime = 0;
+          if (currentCard) {
+            currentCard.classList.remove("playing");
+            currentCard.querySelector(".avatar").innerHTML = "▶";
+          }
+        }
+
+        // Logic: Play new audio
+        if (audio) {
+          audio.play().catch((error) => {
+            alert(
+              "Audio file not found! Make sure you added " +
+                audioId +
+                " to the folder."
+            );
+          });
+          cardElement.classList.add("playing");
+          avatar.innerHTML = "❚❚"; // Pause symbol
+          currentAudio = audio;
+          currentCard = cardElement;
+
+          // Reset when audio finishes
+          audio.onended = () => {
+            cardElement.classList.remove("playing");
+            avatar.innerHTML = "▶";
+            currentAudio = null;
+          };
+        }
+      }
+
+      // --- 7. SCROLL ANIMATION (BRANCHES APPEAR) ---
+      const observer = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("visible");
+            }
+          });
+        },
+        { threshold: 0.2 }
+      );
+
+      document.querySelectorAll(".branch").forEach((branch) => {
+        observer.observe(branch);
+      });
+    </script>
+  </body>
+</html>

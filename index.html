@@ -1,0 +1,457 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Strict//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-strict.dtd">
+<html xml:lang="en" xmlns="http://www.w3.org/1999/xhtml">
+  <head>
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>HBD Jahnavi</title>
+    <link type="text/css" rel="stylesheet" href="./file/default.css" />
+    <script type="text/javascript" src="./file/jquery.min.js"></script>
+    <script type="text/javascript" src="./file/jscex.min.js"></script>
+    <script type="text/javascript" src="./file/jscex-parser.js"></script>
+    <script type="text/javascript" src="./file/jscex-jit.js"></script>
+    <script
+      type="text/javascript"
+      src="./file/jscex-builderbase.min.js"
+    ></script>
+    <script type="text/javascript" src="./file/jscex-async.min.js"></script>
+    <script
+      type="text/javascript"
+      src="./file/jscex-async-powerpack.min.js"
+    ></script>
+    <script
+      type="text/javascript"
+      src="./file/functions.js"
+      charset="utf-8"
+    ></script>
+    <script
+      type="text/javascript"
+      src="./file/love.js"
+      charset="utf-8"
+    ></script>
+    <script>
+      function playAudio() {
+        var audio = document.getElementById("myAudio");
+        audio.play();
+      }
+    </script>
+  </head>
+  <body>
+    <div id="main">
+      <div id="error">
+        <a
+          href="http://www.google.cn/chrome/intl/zh-CN/landing_chrome.html?hl=zh-CN&brand=CHMI"
+          >Chrome</a
+        >
+        (<a href="http://firefox.com.cn/download/">Firefox</a>)
+      </div>
+      <audio autoplay="autoplay" height="100" width="100" id="myAudio">
+        <source src="aud.mp3" type="audio/mp3" />
+        <embed height="100" width="100" src="aud.mp3" />
+      </audio>
+      <div id="wrap">
+        <div id="text">
+          <div id="code">
+            <span class="say">Happy Birthday, Jahnavi!💞</span><br />
+            <span class="say">You carry a beautiful balance of strength and kindness 🎈</span><br />
+            <span class="say">Always showing up, always standing tall for the people you care about🍀</span
+            ><br />
+            <span class="say">You protect, support, and uplift others in a way that feels effortless and genuine 💕</span><br />
+            <span class="say">You’re bold when it counts, gentle at heart, and someone everyone feels safe around</span><br />
+            <span class="say">Just don’t forget this message like the Ghajni that you are hmph!!</span><br />
+            <span class="say">Hope u have a great day today ❤️😘</span><br />
+            <span class="say">Wishing you a year filled with peace, laughter, and everything you so freely give to others. 🧁</span><br />
+          </div>
+          <div
+            id="mobile-open"
+            style="display: none; text-align: center; margin: 12px 0"
+          >
+            <button
+              id="mobile-open-btn"
+              class="beautiful-btn"
+              style="padding: 12px 28px; font-size: 16px"
+            >
+              Click here
+            </button>
+          </div>
+        </div>
+        <canvas id="canvas" width="1100" height="680"></canvas>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        var canvas = $("#canvas");
+        var isMobile =
+          /Mobi|Android|iPhone|iPad|iPod|Opera Mini|IEMobile/i.test(
+            navigator.userAgent
+          ) || window.innerWidth <= 768;
+
+        if (isMobile) {
+          // mobile view: hide heavy canvas and show 'Click here' button
+          canvas.hide();
+          $("#mobile-open").show();
+          $("#button-container").show();
+          $("#code").hide();
+
+          $("#mobile-open-btn").on("click touchstart", function (e) {
+            e.preventDefault();
+            // ensure #code uses flex layout so contents are centered
+            $("#code")
+              .css("display", "flex")
+              .hide()
+              .slideDown(250, function () {
+                // scroll revealed content into center of viewport
+                $("html, body").animate(
+                  { scrollTop: $("#code").offset().top - 40 },
+                  300
+                );
+              });
+            $("#mobile-open").hide();
+            $("#button-container").show();
+            try {
+              document.getElementById("myAudio").play();
+            } catch (ignore) {}
+            // keep desktop behavior unchanged; we simply do not initialize tree/animation
+          });
+
+          return; // skip animation & Tree init on mobile
+        }
+
+        if (!canvas[0].getContext) {
+          $("#error").show();
+          return false;
+        }
+
+        var width = canvas.width();
+        var height = canvas.height();
+        canvas.attr("width", width);
+        canvas.attr("height", height);
+
+        var opts = {
+          seed: {
+            x: width / 2 - 20,
+            color: "rgb(190, 26, 37)",
+            scale: 2,
+          },
+          branch: [
+            [
+              535,
+              680,
+              570,
+              250,
+              500,
+              200,
+              30,
+              100,
+              [
+                [
+                  540,
+                  500,
+                  455,
+                  417,
+                  340,
+                  400,
+                  13,
+                  100,
+                  [[450, 435, 434, 430, 394, 395, 2, 40]],
+                ],
+                [
+                  550,
+                  445,
+                  600,
+                  356,
+                  680,
+                  345,
+                  12,
+                  100,
+                  [[578, 400, 648, 409, 661, 426, 3, 80]],
+                ],
+                [539, 281, 537, 248, 534, 217, 3, 40],
+                [
+                  546,
+                  397,
+                  413,
+                  247,
+                  328,
+                  244,
+                  9,
+                  80,
+                  [
+                    [427, 286, 383, 253, 371, 205, 2, 40],
+                    [498, 345, 435, 315, 395, 330, 4, 60],
+                  ],
+                ],
+                [
+                  546,
+                  357,
+                  608,
+                  252,
+                  678,
+                  221,
+                  6,
+                  100,
+                  [[590, 293, 646, 277, 648, 271, 2, 80]],
+                ],
+              ],
+            ],
+          ],
+          bloom: {
+            num: 700,
+            width: 1080,
+            height: 650,
+          },
+          footer: {
+            width: 1200,
+            height: 5,
+            speed: 10,
+          },
+        };
+
+        var tree = new Tree(canvas[0], width, height, opts);
+        var seed = tree.seed;
+        var foot = tree.footer;
+        var hold = 1;
+
+        canvas
+          .click(function (e) {
+            playAudio();
+            var offset = canvas.offset(),
+              x,
+              y;
+            x = e.pageX - offset.left;
+            y = e.pageY - offset.top;
+            if (seed.hover(x, y)) {
+              hold = 0;
+              canvas.unbind("click");
+              canvas.unbind("mousemove");
+              canvas.removeClass("hand");
+            }
+          })
+          .mousemove(function (e) {
+            var offset = canvas.offset(),
+              x,
+              y;
+            x = e.pageX - offset.left;
+            y = e.pageY - offset.top;
+            canvas.toggleClass("hand", seed.hover(x, y));
+          });
+
+        var seedAnimate = eval(
+          Jscex.compile("async", function () {
+            seed.draw();
+            while (hold) {
+              $await(Jscex.Async.sleep(10));
+            }
+            while (seed.canScale()) {
+              seed.scale(0.95);
+              $await(Jscex.Async.sleep(10));
+            }
+            while (seed.canMove()) {
+              seed.move(0, 2);
+              foot.draw();
+              $await(Jscex.Async.sleep(10));
+            }
+          })
+        );
+
+        var growAnimate = eval(
+          Jscex.compile("async", function () {
+            do {
+              tree.grow();
+              $await(Jscex.Async.sleep(10));
+            } while (tree.canGrow());
+          })
+        );
+
+        var flowAnimate = eval(
+          Jscex.compile("async", function () {
+            do {
+              tree.flower(2);
+              $await(Jscex.Async.sleep(10));
+            } while (tree.canFlower());
+          })
+        );
+
+        var moveAnimate = eval(
+          Jscex.compile("async", function () {
+            tree.snapshot("p1", 240, 0, 610, 680);
+            while (tree.move("p1", 500, 0)) {
+              foot.draw();
+              $await(Jscex.Async.sleep(10));
+            }
+            foot.draw();
+            tree.snapshot("p2", 500, 0, 610, 680);
+
+            canvas
+              .parent()
+              .css("background", "url(" + tree.toDataURL("image/png") + ")");
+            canvas.css("background", "#ffe");
+            $await(Jscex.Async.sleep(300));
+            canvas.css("background", "none");
+          })
+        );
+
+        var textAnimate = eval(
+          Jscex.compile("async", function () {
+            $("#code").show().typewriter();
+          })
+        );
+
+        var runAsync = eval(
+          Jscex.compile("async", function () {
+            $await(seedAnimate());
+            $await(growAnimate());
+            $await(flowAnimate());
+            $await(moveAnimate());
+            textAnimate().start();
+          })
+        );
+
+        runAsync().start();
+      })();
+    </script>
+
+    <!-- Beautiful Centered Button -->
+    <div id="button-container">
+      <button id="next-btn" class="beautiful-btn">
+        <span class="btn-text">Click mee fass!</span>
+        <span class="btn-emoji">💕</span>
+      </button>
+    </div>
+
+    <style>
+      /* Button Container */
+      #button-container {
+        position: fixed;
+        bottom: 40px;
+        left: 50%;
+        transform: translateX(-50%);
+        z-index: 100;
+      }
+
+      /* Beautiful Button Styling */
+      .beautiful-btn {
+        padding: 16px 50px;
+        font-size: 18px;
+        font-weight: bold;
+        color: white;
+        background: linear-gradient(135deg, #ff7eb3 0%, #ff758c 100%);
+        border: none;
+        border-radius: 50px;
+        cursor: pointer;
+        box-shadow: 0 8px 25px rgba(255, 126, 179, 0.4);
+        transition: all 0.3s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        font-family: "Arial", sans-serif;
+        letter-spacing: 0.5px;
+        text-decoration: none;
+      }
+
+      .beautiful-btn:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 12px 35px rgba(255, 126, 179, 0.6);
+        background: linear-gradient(135deg, #ff758c 0%, #ff7eb3 100%);
+      }
+
+      .beautiful-btn:active {
+        transform: translateY(-2px);
+      }
+
+      .btn-emoji {
+        animation: bounce 0.6s infinite;
+        font-size: 20px;
+      }
+
+      /* Mobile-only view: hide canvas and postpone animation until user opens */
+      @media (max-width: 768px) {
+        /* Dark-blue background and only buttons visible on mobile */
+        html,
+        body {
+          margin: 0;
+          height: 100%;
+          background: #072a59 !important; /* dark blue */
+          color: #fff;
+          overflow-x: hidden;
+        }
+        /* hide heavy visuals on mobile but allow JS to toggle text */
+        #canvas {
+          display: none !important;
+        }
+        /* center content area and ensure flex layout when shown */
+        #text {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          justify-content: center;
+          width: 100%;
+          box-sizing: border-box;
+        }
+        #code {
+          display: none; /* will be shown as flex via JS */
+          color: #fff;
+          padding: 14px 16px;
+          text-align: center;
+          max-width: 96%;
+          margin: 0 auto;
+          box-sizing: border-box;
+          align-items: center;
+          justify-content: center;
+          flex-direction: column;
+          gap: 8px;
+        }
+        /* center the mobile-open button */
+        #mobile-open {
+          display: flex !important;
+          justify-content: center;
+          align-items: center;
+          width: 100%;
+          padding: 0 12px;
+          margin-top: 20vh;
+          z-index: 300;
+          box-sizing: border-box;
+        }
+        #mobile-open-btn {
+          display: block;
+          margin: 0 auto;
+          max-width: 90vw;
+          width: auto;
+          box-sizing: border-box;
+          white-space: normal;
+          text-align: center;
+        }
+        /* keep primary heart button visible at the bottom center */
+        #button-container {
+          display: flex !important;
+          position: fixed;
+          bottom: calc(env(safe-area-inset-bottom, 12px) + 14px);
+          left: 0;
+          right: 0;
+          transform: none;
+          justify-content: center;
+          padding: 0 12px;
+          box-sizing: border-box;
+          z-index: 400;
+        }
+        .beautiful-btn {
+          padding: 12px 28px;
+          font-size: 15px;
+          max-width: 90vw;
+          box-sizing: border-box;
+          white-space: normal;
+        }
+      }
+    </style>
+
+    <script>
+      // Add click event to button
+      document
+        .getElementById("next-btn")
+        .addEventListener("click", function () {
+          window.location.href = "/studio.html";
+        });
+    </script>
+  </body>
+</html>
